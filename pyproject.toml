@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rc-extractor"
+version = "1.0.0"
+description = "Structured data extraction from Indian RC documents via OCR+LLM or VLM pipelines."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    # Third-party deprecation from Starlette's TestClient; out of our control.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+markers = [
+    "unit: fast, isolated unit tests",
+    "integration: end-to-end API tests with mocked providers",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "app/main.py",
+    "*/__init__.py",
+    # OCR engine bindings require heavy native libs; exercised via integration
+    # environments rather than unit coverage.
+    "app/infrastructure/ocr/paddle_ocr_provider.py",
+    "app/infrastructure/ocr/tesseract_ocr_provider.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 90
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "C4", "SIM"]

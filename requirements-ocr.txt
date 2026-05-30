@@ -1,0 +1,9 @@
+# Optional OCR engine dependencies for the OCR_LLM pipeline.
+# Install the engine that matches your OCR_ENGINE setting.
+
+# Default engine (heavier install, best accuracy):
+paddleocr>=2.7.0
+paddlepaddle>=2.6.0
+
+# Lightweight fallback (also requires the system 'tesseract' binary):
+pytesseract>=0.3.13

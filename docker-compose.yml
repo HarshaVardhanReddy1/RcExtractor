@@ -1,0 +1,29 @@
+services:
+  rc-extractor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Set to "true" to bake the OCR engines into the image for OCR_LLM mode.
+        INSTALL_OCR: "false"
+    image: rc-extractor:latest
+    container_name: rc-extractor
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Defaults here are overridden by values in .env when present.
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-VLM}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
